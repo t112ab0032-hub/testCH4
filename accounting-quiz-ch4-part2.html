@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會計學線上測驗系統｜CH4（後半）實體＆線上測驗</title>
+  <style>
+    :root {
+      --navy: #003366;
+      --navy-dark: #002244;
+      --navy-soft: #eef3f8;
+      --gold: #c5a059;
+      --gold-bg: #fdf8ee;
+      --gold-border: #d97706;
+      --bg: #f7f7f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(0, 51, 102, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* 頂部導覽列 */
+    .topbar {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 14px 24px;
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    .topbar-stats strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .switch-exam-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .switch-exam-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: var(--gold);
+    }
+
+    /* 首頁：選擇測驗卷畫面 */
+    .home-wrapper {
+      max-width: 860px;
+      margin: 48px auto;
+      padding: 0 16px 60px;
+    }
+
+    .home-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .home-header h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .home-header p {
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .exam-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    @media (max-width: 720px) {
+      .exam-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .exam-select-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .exam-select-card:hover {
+      border-color: var(--navy);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 51, 102, 0.12);
+    }
+
+    .exam-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .exam-tag {
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+    }
+
+    .exam-tag.online {
+      background: var(--gold-bg);
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .exam-status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f3f4f6;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .exam-status-pill.in-progress {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .exam-status-pill.completed {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .exam-select-card h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .exam-meta-line {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    .exam-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.65;
+    }
+
+    .enter-btn {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: none;
+      background: var(--navy);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .enter-btn:hover {
+      background: var(--navy-dark);
+    }
+
+    /* 主版面配置：左側作答區 + 右側題號跳轉卡 */
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    /* 題目區 */
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .q-type-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .flag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .flag-btn:hover {
+      border-color: var(--gold-border);
+      background: var(--gold-bg);
+    }
+
+    .flag-btn.flagged {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+      color: #b45309;
+    }
+
+    .q-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 22px;
+      line-height: 1.75;
+      white-space: pre-line;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .option-item:hover {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .option-item.selected {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+      box-shadow: inset 0 0 0 1px var(--navy);
+    }
+
+    .option-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid #9ca3af;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4b5563;
+      background: #ffffff;
+      margin-top: 1px;
+    }
+
+    .option-item.selected .option-num {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .option-label {
+      flex: 1;
+      line-height: 1.6;
+    }
+
+    /* 底部切換按鈕列 */
+    .nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: #d1d5db;
+      color: #374151;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-dark);
+    }
+
+    .btn-submit {
+      background: #15803d;
+      color: #ffffff;
+      padding: 10px 22px;
+    }
+
+    .btn-submit:hover {
+      background: #166534;
+    }
+
+    .shortcut-hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 右側題號跳轉卡 */
+    .sidebar-card {
+      position: sticky;
+      top: 76px;
+    }
+
+    .sidebar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 12px;
+      color: #4b5563;
+      background: #f9fafb;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-unanswered {
+      background: #ffffff;
+      border: 1.5px solid #9ca3af;
+    }
+
+    .dot-answered {
+      background: var(--navy);
+    }
+
+    .dot-flagged {
+      background: #f59e0b;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      flex: 1;
+      padding: 5px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #ffffff;
+      color: #4b5563;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pill.active {
+      background: var(--navy-soft);
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .grid-numbers {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .num-btn {
+      position: relative;
+      height: 38px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .num-btn:hover {
+      border-color: var(--navy);
+      transform: translateY(-1px);
+    }
+
+    .num-btn.answered {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .num-btn.current {
+      outline: 2.5px solid var(--gold);
+      outline-offset: 1px;
+    }
+
+    .num-btn.flagged::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #ffffff;
+    }
+
+    .num-btn.hidden-filter {
+      opacity: 0.22;
+    }
+
+    .sidebar-submit {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+    }
+
+    /* 交卷後成績與檢討頁面 */
+    .result-wrapper {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px 60px;
+    }
+
+    .score-banner {
+      background: var(--navy);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px;
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .score-main h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .score-main p {
+      font-size: 14px;
+      color: #d1d5db;
+    }
+
+    .score-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(197, 160, 89, 0.6);
+      border-radius: 8px;
+      padding: 14px 24px;
+      text-align: center;
+    }
+
+    .score-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .score-sub {
+      font-size: 13px;
+      color: #e5e7eb;
+      margin-top: 4px;
+    }
+
+    .email-status-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .email-status-card.sent {
+      border-left-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .email-status-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    .email-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .review-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .review-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .review-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .review-card.wrong {
+      border-left: 4px solid var(--danger);
+    }
+
+    .review-card.correct {
+      border-left: 4px solid var(--success);
+    }
+
+    .review-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-correct {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-wrong {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-flag {
+      background: var(--gold-bg);
+      color: #b45309;
+      border: 1px solid #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .review-q {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .review-opt {
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .review-opt.is-answer {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .review-opt.is-user-wrong {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+
+    /* 確認交卷彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      font-size: 18px;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #374151;
+      margin-bottom: 18px;
+      line-height: 1.65;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">會計學測驗</span>
+        <h1 id="topbarTitle">會計學 CH4（後半）測驗系統</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-stats" id="topbarStats" style="display:none;">
+          <span>進度：<strong id="statAnswered">0</strong> / <strong id="statTotal">0</strong> 題</span>
+          <span>未作答：<strong id="statUnanswered">0</strong> 題</span>
+          <span>已標記：<strong id="statFlagged">0</strong> 題</span>
+        </div>
+        <button type="button" class="switch-exam-btn" id="switchExamBtn" style="display:none;" onclick="backToHome()">
+          ← 切換測驗卷
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 首頁：選擇實體測驗或線上測驗 -->
+  <main class="home-wrapper" id="homeView">
+    <div class="home-header">
+      <h2>請選擇本次要進行的測驗卷</h2>
+      <p>兩份考卷的作答進度分開獨立保存，交卷後會自動結算成績並寄送作答狀況給老師。</p>
+    </div>
+
+    <div class="exam-cards">
+      <!-- 卡片 1：實體測驗 -->
+      <div class="exam-select-card">
+        <div>
+          <div class="exam-card-top">
+            <span class="exam-tag">實體上課測驗卷</span>
+            <span class="exam-status-pill" id="status-inperson">尚未開始</span>
+          </div>
+          <h3>實體測驗（CH4 後半）</h3>
+          <div class="exam-meta-line">題數：共 12 題單選題</div>
+          <p class="exam-desc">
+            包含會計基礎轉換（現金基礎與應計基礎互轉）及加值型營業稅計算與申報實務等核心觀念題。
+          </p>
+        </div>
+        <button type="button" class="enter-btn" id="btn-inperson" onclick="startExam('inperson')">
+          進入實體測驗 →
+        </button>
+      </div>
+
+      <!-- 卡片 2：線上測驗 -->
+      <div class="exam-select-card">
+        <div>
+          <div class="exam-card-top">
+            <span class="exam-tag online">線上上課測驗卷</span>
+            <span class="exam-status-pill" id="status-online">尚未開始</span>
+          </div>
+          <h3>線上測驗（CH4 後半）</h3>
+          <div class="exam-meta-line">題數：共 16 題單選題</div>
+          <p class="exam-desc">
+            包含現金與權責基礎損益調整、統一發票開立規定、進項稅額扣抵範圍及留抵／退稅計算題型。
+          </p>
+        </div>
+        <button type="button" class="enter-btn" id="btn-online" onclick="startExam('online')">
+          進入線上測驗 →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 測驗作答畫面 -->
+  <main class="container" id="examView" style="display:none;">
+    <!-- 左側題目作答區 -->
+    <section class="card">
+      <div class="q-header">
+        <div class="q-number">
+          <span id="qTitle">第 1 題</span>
+          <span class="q-type-tag">單選題</span>
+        </div>
+        <button type="button" class="flag-btn" id="flagBtn" onclick="toggleFlag()">
+          <span id="flagIcon">⚑</span>
+          <span id="flagText">標記此題（待檢查）</span>
+        </button>
+      </div>
+
+      <div class="q-text" id="qText"></div>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="nav-footer">
+        <div class="nav-group">
+          <button type="button" class="btn btn-secondary" id="prevBtn" onclick="goPrev()">← 上一題</button>
+          <button type="button" class="btn btn-primary" id="nextBtn" onclick="goNext()">下一題 →</button>
+        </div>
+        <button type="button" class="btn btn-submit" onclick="openSubmitModal()">交卷並送出成績</button>
+      </div>
+
+      <div class="shortcut-hint">
+        快捷鍵提示：按數字鍵 <strong>1–4</strong> 作答、<strong>← / →</strong> 切換上下題、<strong>M</strong> 標記題目。
+      </div>
+    </section>
+
+    <!-- 右側阿摩風格題號跳轉卡 -->
+    <aside class="card sidebar-card">
+      <div class="sidebar-title">
+        <span>題號跳轉卡</span>
+        <span style="font-size:12px; color:#6b7280; font-weight:500;">點擊題號快速跳轉</span>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="dot dot-unanswered"></span>未作答</div>
+        <div class="legend-item"><span class="dot dot-answered"></span>已作答</div>
+        <div class="legend-item"><span class="dot dot-flagged"></span>已標記</div>
+      </div>
+
+      <div class="filter-pills">
+        <button type="button" class="pill active" data-filter="all" onclick="setCardFilter('all')">全部</button>
+        <button type="button" class="pill" data-filter="unanswered" onclick="setCardFilter('unanswered')">未作答</button>
+        <button type="button" class="pill" data-filter="flagged" onclick="setCardFilter('flagged')">已標記</button>
+      </div>
+
+      <div class="grid-numbers" id="numberGrid"></div>
+
+      <button type="button" class="btn btn-submit sidebar-submit" onclick="openSubmitModal()">
+        確認交卷
+      </button>
+    </aside>
+  </main>
+
+  <!-- 交卷後成績與逐題檢討畫面 -->
+  <section class="result-wrapper" id="resultView" style="display:none;">
+    <div class="score-banner">
+      <div class="score-main">
+        <h2 id="resultBannerTitle">測驗完成！作答結果總覽</h2>
+        <p id="resultSummaryText"></p>
+      </div>
+      <div class="score-box">
+        <div class="score-value" id="scoreDisplay">0 分</div>
+        <div class="score-sub" id="correctCountDisplay">答對 0 / 0 題</div>
+      </div>
+    </div>
+
+    <!-- Email 寄送狀態與備用操作區 -->
+    <div class="email-status-card" id="emailStatusCard">
+      <div class="email-status-title" id="emailStatusTitle">正在將作答狀況寄送至老師信箱...</div>
+      <div id="emailStatusDesc" style="font-size:13px; color:#4b5563;"></div>
+      <div class="email-actions">
+        <a id="mailtoFallbackBtn" class="btn btn-primary" href="#" style="text-decoration:none; display:inline-block;">
+          開啟信箱寄送給老師（a0976403924@gmail.com）
+        </a>
+        <button type="button" class="btn btn-secondary" onclick="copyReportToClipboard()">
+          一鍵複製完整作答報告
+        </button>
+      </div>
+    </div>
+
+    <div class="review-controls">
+      <div class="review-tabs">
+        <button type="button" class="pill active" id="rtab-all" data-rtab="all" onclick="setReviewTab('all')">全部題目</button>
+        <button type="button" class="pill" id="rtab-wrong" data-rtab="wrong" onclick="setReviewTab('wrong')">只看錯題</button>
+        <button type="button" class="pill" id="rtab-flagged" data-rtab="flagged" onclick="setReviewTab('flagged')">曾標記題目</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" onclick="backToHome()">返回選擇其他測驗</button>
+        <button type="button" class="btn btn-secondary" onclick="resetExam()">重新作答本卷</button>
+      </div>
+    </div>
+
+    <div id="reviewContainer"></div>
+  </section>
+
+  <!-- 交卷確認視窗 -->
+  <div class="modal-backdrop" id="submitModal">
+    <div class="modal">
+      <h3>確定要現在交卷嗎？</h3>
+      <p id="submitModalText"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeSubmitModal()">返回檢查</button>
+        <button type="button" class="btn btn-submit" onclick="confirmSubmit()">確定交卷</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 【教師設定區】日後若要修改信箱、Key 或增刪題目，請直接編輯此區
+    // =========================================================================
+
+    // 1. 接收作答結果的老師 Email
+    const TEACHER_EMAIL = "a0976403924@gmail.com";
+
+    // 2. Web3Forms Access Key（已填入，學生按交卷會在背景全自動寄信至上方信箱）
+    const WEB3FORMS_ACCESS_KEY = "0bfc7584-3ed4-41c0-802f-79f3809a1831";
+
+    // 3. 兩份測驗題庫設定（inperson = 實體測驗 31 題；online = 線上測驗 36 題）
+    const EXAM_SETS = {
+      "inperson": {
+        "id": "inperson",
+        "title": "實體測驗（CH4 後半）",
+        "shortTitle": "實體測驗",
+        "tag": "實體上課測驗卷",
+        "description": "會計學 CH4（後半）實體上課隨堂測驗，依序作答，交卷後自動計分並回傳作答狀況給老師。",
+        "storageKey": "accounting_quiz_ch4_part2_inperson_v1",
+        "questions": [
+          {
+            "id": 1,
+            "question": "來來公司 05 年度共支付費用 $100,000，04 年底預付費用 $5,000，應付費用 $3,000；05 年底預付費用 $4,000，應付費用 $6,000。則在應計基礎下，05 年度的費用為",
+            "options": [
+              "$102,000",
+              "$104,000",
+              "$98,000",
+              "$96,000"
+            ],
+            "answer": 2
+          },
+          {
+            "id": 2,
+            "question": "本期利息收入 $146,000，期初應收利息 $10,000、預收利息 $8,000，期末應收利息 $4,000，本期利息收現數 $160,000，則期末預收利息為",
+            "options": [
+              "$12,000",
+              "$14,000",
+              "$16,000",
+              "$20,000"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 3,
+            "question": "苗栗公司 95 年薪資支出，採現金基礎為 $100,000，採應計基礎則為 $120,000，若 95 年初應付薪資為 $30,000，則 95 年底應付薪資餘額為",
+            "options": [
+              "$10,000",
+              "$50,000",
+              "$120,000",
+              "$150,000"
+            ],
+            "answer": 2
+          },
+          {
+            "id": 4,
+            "question": "公司 06 年底存貨 $348,000、應付帳款 $60,000，07 年底存貨 $312,000、應付帳款 $90,000，07 年度共支付商品供應商貨款 $588,000，則 07 年度進貨為",
+            "options": [
+              "$522,000",
+              "$558,000",
+              "$618,000",
+              "$654,000"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 5,
+            "question": "下列有關營業稅率的敘述，何者有誤？",
+            "options": [
+              "一般稅率 5%",
+              "免稅即零稅率",
+              "小規模營業人稅率為 1% 或 0.1%",
+              "特種飲食業稅率比一般稅率 5% 還高"
+            ],
+            "answer": 2
+          },
+          {
+            "id": 6,
+            "question": "公司本月份支出如下（以下金額均已含 5% 營業稅）：進貨 $630,000、購入辦公設備 $210,000、交際費 $42,000、購入自用運輸設備（九人座以下小客車）$735,000、自來水費 $1,050、文具用品（贈與私立育幼院）$5,250；則本月份上列支出應入帳之「進項稅額」共",
+            "options": [
+              "$40,050",
+              "$40,300",
+              "$42,053",
+              "$75,300"
+            ],
+            "answer": 1
+          },
+          {
+            "id": 7,
+            "question": "新營視聽器材專賣店出售一組音響，定價 $30,000，經過一番討價還價後，以定價的八折成交，該專賣店依規定開立二聯式統一發票給客戶，營業稅率為 5%。則此交易的銷項稅額為",
+            "options": [
+              "$1,143",
+              "$1,200",
+              "$1,429",
+              "$1,500"
+            ],
+            "answer": 1
+          },
+          {
+            "id": 8,
+            "question": "甲公司為適用一般稅率之加值型營業稅營業人，本年度三、四月總計含稅的銷貨總金額為 $630,000；與一般營業人交易之進項（未含營業稅）如下：進貨 $380,000，進貨訂金 $30,000，購買土地 $100,000，支付廠商聯誼之宴會餐款 $20,000，購入辦公設備 $35,000，購入文具 $5,000，則該期得扣抵銷項稅額的進項稅額為何？",
+            "options": [
+              "$20,500",
+              "$21,000",
+              "$22,500",
+              "$27,500"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 9,
+            "question": "公司為一般稅率之營業人，本期申報資料（未含稅）如下：內銷 $200,000、外銷 $60,000、機器設備 $40,000、自用乘人小汽車 $20,000、進貨 $160,000、主管七人座座車修理費 $4,000、向小規模營業人購買文具 $21,000，上期留抵稅額餘額為 $1,000，則本期應收退稅款為",
+            "options": [
+              "$200",
+              "$1,000",
+              "$1,200",
+              "$5,000"
+            ],
+            "answer": 2
+          },
+          {
+            "id": 10,
+            "question": "商店為一般稅率加值型營業人，5、6 月份進貨總額 $3,000,000，進項稅額 $150,000，外銷 $1,000,000，內銷 $1,500,000，銷項稅額 $75,000，上期留抵稅額 $50,000，期間並購置一部自用乘人小汽車 $1,000,000 與機器設備 $1,000,000，營業稅 5% 皆為外加，則甲商店於 7 月 15 日報繳營業稅，將產生",
+            "options": [
+              "應收退稅額 $125,000",
+              "應收退稅額 $150,000",
+              "累積留抵稅額 $25,000",
+              "累積留抵稅額 $75,000"
+            ],
+            "answer": 4
+          },
+          {
+            "id": 11,
+            "question": "甲公司為加值型營業人，適用營業稅率 5%，上期留抵稅額 $150,000，1、2 月份總銷項金額為 $20,000,000，總進項交易金額為 $15,000,000。經查詢得知，銷貨中包含已開立發票預收貨款 $6,000,000，而進項交易中包含賒購機器設備 $500,000，購置一筆不動產 $5,000,000（其中房屋 $2,000,000，土地 $3,000,000），一部董事長專用小客車 $1,000,000 及宴請客戶 $300,000 與犒賞員工 $200,000，則該公司申報 1、2 月份營業稅的敘述，下列何者正確？",
+            "options": [
+              "銷項稅額為 $700,000",
+              "進項稅額為 $500,000",
+              "應付營業稅為 $325,000",
+              "留抵稅額為 $150,000"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 12,
+            "question": "丙公司為適用加值型營業稅商號，X3 年初帳載有上期累積留抵稅額 $50,000，X3 年 1 月及 2 月發生了下列交易：進貨 $2,100,000；購買機器及設備 $1,300,000（包含五人座自用乘人小客車 $1,000,000）；營業費用支出 $670,000（包含職工福利康樂活動支出 $50,000 及向小規模營業人購買雜項支出 $20,000）；國內銷貨為外銷金額四倍，若營業稅率為 5%，已知溢付稅額大於退稅限額，且本期營業稅申報時應收退稅款為 $40,000，則下列何者正確？",
+            "options": [
+              "本期銷貨總額 $2,000,000",
+              "本期銷項稅額 $125,000",
+              "本期可扣抵進項稅額 $152,500",
+              "本期期末累積留抵稅額 $60,000"
+            ],
+            "answer": 4
+          }
+        ]
+      },
+      "online": {
+        "id": "online",
+        "title": "線上測驗（CH4 後半）",
+        "shortTitle": "線上測驗",
+        "tag": "線上上課測驗卷",
+        "description": "會計學 CH4（後半）線上上課隨堂測驗，依序作答，交卷後自動計分並回傳作答狀況給老師。",
+        "storageKey": "accounting_quiz_ch4_part2_online_v1",
+        "questions": [
+          {
+            "id": 1,
+            "question": "本期共支付費用 $40,000，已知期末預付費用比期初預付費用少 $500，期初應付費用比期末應付費用少 $1,150，則應計基礎下，本期之費用為",
+            "options": [
+              "$41,650",
+              "$40,650",
+              "$38,350",
+              "$39,350"
+            ],
+            "answer": 1
+          },
+          {
+            "id": 2,
+            "question": "公司採權責基礎，本期租金收入 $400,000，預收租金期初餘額為 $22,500，期末餘額為 $42,500，則本期租金收入若採現金基礎將比權責基礎",
+            "options": [
+              "少 $20,000",
+              "多 $20,000",
+              "少 $22,500",
+              "多 $22,500"
+            ],
+            "answer": 2
+          },
+          {
+            "id": 3,
+            "question": "本期進貨均為賒購，本期銷貨成本 $849,000，期末存貨比期初存貨多 $45,000，期初預付貨款比期末預付貨款多 $33,000，期初應付帳款 $126,000，期末應付帳款 $90,000，則本期貨款付現數為",
+            "options": [
+              "$801,000",
+              "$852,000",
+              "$897,000",
+              "$963,000"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 4,
+            "question": "公司本期銷貨收入若干，其中現銷 $360,000，已知本期應收帳款收現 $156,000，期初應收帳款餘額 $60,000，期末應收帳款餘額 $52,800，則公司本期之銷貨收入為",
+            "options": [
+              "$403,200",
+              "$508,800",
+              "$516,000",
+              "$523,200"
+            ],
+            "answer": 2
+          },
+          {
+            "id": 5,
+            "question": "公司應計基礎之淨利為 $100,000，若該年度預付費用增加 $8,000、應付費用減少 $10,000、應收收入減少 $4,000、預收收入增加 $4,000，則現金基礎之淨利為",
+            "options": [
+              "$100,000",
+              "$92,000",
+              "$90,000",
+              "$80,000"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 6,
+            "question": "全家便利商店出售冰淇淋給消費者（非營業人），應開立何種發票？",
+            "options": [
+              "三聯式發票，並列示營業稅",
+              "二聯式發票，並列示營業稅",
+              "三聯式發票，營業稅內含於定價",
+              "二聯式發票，營業稅內含於定價"
+            ],
+            "answer": 4
+          },
+          {
+            "id": 7,
+            "question": "有關加值型營業稅的敘述，下列何者正確？",
+            "options": [
+              "加值型營業稅稅率分為一般、外銷及金融保險業等三大類",
+              "加值型營業稅係依銷售總額計算營業稅",
+              "加值型營業稅對外銷貨物或勞務適用稅率為 0%",
+              "加值型營業稅實際負擔者為營業人"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 8,
+            "question": "公司購買一部汽車，買價 $800,000，另付加值型營業稅 5%，為自用乘人小汽車，則應借記「進項稅額」共",
+            "options": [
+              "$38,095",
+              "$40,000",
+              "$42,000",
+              "$0"
+            ],
+            "answer": 4
+          },
+          {
+            "id": 9,
+            "question": "某企業買土地及房屋，若土地成交價為 $4,000,000，房屋成交價為 $3,000,000，另付 5% 營業稅，則應入帳之「房屋及建築成本」為",
+            "options": [
+              "$3,000,000",
+              "$3,150,000",
+              "$4,000,000",
+              "$7,150,000"
+            ],
+            "answer": 1
+          },
+          {
+            "id": 10,
+            "question": "新竹公司 93 年 2 月初進應課營業稅商品 $100,000，該金額並不含營業稅，三天後全部出售，出售價款含營業稅共收到 $210,000。若營業稅稅率為 5%，則銷售毛利為多少？",
+            "options": [
+              "$110,000",
+              "$105,000",
+              "$100,000",
+              "$99,500"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 11,
+            "question": "平記公司上期有留抵稅額 $3,000，本期銷項稅額為 $10,000，另有外銷金額 $100,000，進項稅額為 $6,000，且本期未買任何不動產、廠房及設備，則本期結算營業稅後應有",
+            "options": [
+              "應付營業稅 $6,000",
+              "應收退稅款 $5,000",
+              "留抵稅額 $4,000",
+              "應付營業稅 $1,000"
+            ],
+            "answer": 4
+          },
+          {
+            "id": 12,
+            "question": "下列有關我國加值型營業稅的敘述，何者正確？",
+            "options": [
+              "出售土地不必繳納營業稅",
+              "營業人在銷售階段免稅，因此可減低其進貨負擔",
+              "零稅率指適用的稅率為零，不用繳稅也無退稅問題",
+              "目前我國以加值型營業稅來課徵各行各業的營業稅"
+            ],
+            "answer": 1
+          },
+          {
+            "id": 13,
+            "question": "甲公司為加值型營業人，適用營業稅率 5%。1、2 月份：銷貨收入 $3,000,000，其中內銷 $500,000、外銷 $2,500,000；進貨及費用 $600,000；購買土地、廠房一筆，其中廠房 $500,000，土地 $1,000,000；購買一台九人座汽車 $1,000,000，作為員工交通車；購置電視 $200,000，贈送某公立醫院附設護理之家。若上期累積留抵稅額 $100,000，則甲公司 2 月底結算營業稅時，分錄中將出現",
+            "options": [
+              "貸：應付營業稅 $40,000",
+              "借：應收退稅款 $150,000",
+              "借：留抵稅額 $40,000",
+              "貸：留抵稅額 $100,000"
+            ],
+            "answer": 4
+          },
+          {
+            "id": 14,
+            "question": "下列敘述何者錯誤？",
+            "options": [
+              "營業稅是指對營業人銷售貨物或勞務所課徵的一種銷售稅",
+              "目前我國加值型營業稅係採「稅額相減法」",
+              "外銷貨物適用零稅率，其產生進項稅額不可申請扣抵",
+              "當銷售貨物或勞務買受人為營業人需開立三聯式統一發票"
+            ],
+            "answer": 3
+          },
+          {
+            "id": 15,
+            "question": "公司為一般稅率營業人，適用營業稅率 5%，本期進、銷項（未含稅）資料包括：銷貨收入 $800,000，外銷金額占 30%；進貨 $850,000，進貨退出 $50,000；購買公務貨車 $400,000；捐贈公立育幼院禦寒物資 $30,000；向小規模營業人購買文具用品 $5,000；贈送員工春節禮盒 $20,000，若上期有留抵稅額 $1,000，下列何者正確？",
+            "options": [
+              "累積留抵稅額 $2,500",
+              "本期進項稅額 $62,500",
+              "本期溢付稅額 $32,000",
+              "本期應收退稅款 $33,500"
+            ],
+            "answer": 1
+          },
+          {
+            "id": 16,
+            "question": "甲公司為加值型營業人，適用營業稅率 5%，上期留抵稅額 $150,000，1、2 月份總銷項金額為 $20,000,000，總進項交易金額為 $15,000,000。經查詢得知，銷貨中包含已開立發票預收貨款 $6,000,000，而進項交易中包含賒購機器設備 $500,000，購置一筆不動產 $5,000,000（其中房屋 $2,000,000，土地 $3,000,000），一部董事長專用小客車 $1,000,000 及宴請客戶 $300,000 與犒賞員工 $200,000，則該公司申報 1、2 月份營業稅的敘述，下列何者正確？",
+            "options": [
+              "銷項稅額為 $700,000",
+              "進項稅額為 $500,000",
+              "應付營業稅為 $325,000",
+              "留抵稅額為 $150,000"
+            ],
+            "answer": 3
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 以下為系統運作邏輯（一般情況無需修改）
+    // =========================================================================
+    let activeExamKey = null; // "inperson" | "online" | null
+
+    let state = {
+      currentIndex: 0,
+      answers: {},      // { [questionId]: 1 | 2 | 3 | 4 }
+      flagged: {},      // { [questionId]: true }
+      submitted: false,
+      submittedAt: null,
+      cardFilter: "all",
+      reviewTab: "all"
+    };
+
+    function getCurrentExam() {
+      return EXAM_SETS[activeExamKey];
+    }
+
+    function getQuestions() {
+      return getCurrentExam().questions;
+    }
+
+    function getDefaultState() {
+      return {
+        currentIndex: 0,
+        answers: {},
+        flagged: {},
+        submitted: false,
+        submittedAt: null,
+        cardFilter: "all",
+        reviewTab: "all"
+      };
+    }
+
+    function loadStateForExam(examKey) {
+      const storageKey = EXAM_SETS[examKey].storageKey;
+      state = getDefaultState();
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn("無法讀取暫存紀錄", e);
+      }
+    }
+
+    function saveState() {
+      if (!activeExamKey) return;
+      const storageKey = getCurrentExam().storageKey;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+      } catch (e) {
+        console.warn("無法寫入暫存紀錄", e);
+      }
+    }
+
+    // 首頁狀態摘要更新
+    function refreshHomeCards() {
+      ["inperson", "online"].forEach(key => {
+        const exam = EXAM_SETS[key];
+        const statusEl = document.getElementById(`status-${key}`);
+        const btnEl = document.getElementById(`btn-${key}`);
+        statusEl.className = "exam-status-pill";
+
+        try {
+          const saved = localStorage.getItem(exam.storageKey);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            const total = exam.questions.length;
+            const answeredCount = Object.keys(parsed.answers || {}).length;
+
+            if (parsed.submitted) {
+              let correct = 0;
+              exam.questions.forEach(q => {
+                if ((parsed.answers || {})[q.id] === q.answer) correct++;
+              });
+              const score = Math.round((correct / total) * 1000) / 10;
+              statusEl.textContent = `已完成｜${score} 分`;
+              statusEl.classList.add("completed");
+              btnEl.textContent = `檢視${exam.shortTitle}成績 →`;
+              return;
+            } else if (answeredCount > 0) {
+              statusEl.textContent = `作答中（${answeredCount}/${total} 題）`;
+              statusEl.classList.add("in-progress");
+              btnEl.textContent = `繼續${exam.shortTitle} →`;
+              return;
+            }
+          }
+        } catch (e) {}
+
+        statusEl.textContent = "尚未開始";
+        btnEl.textContent = `進入${exam.shortTitle} →`;
+      });
+    }
+
+    function backToHome() {
+      activeExamKey = null;
+      document.getElementById("homeView").style.display = "block";
+      document.getElementById("examView").style.display = "none";
+      document.getElementById("resultView").style.display = "none";
+      document.getElementById("topbarStats").style.display = "none";
+      document.getElementById("switchExamBtn").style.display = "none";
+      document.getElementById("topbarTitle").textContent = "會計學 CH4（後半）測驗系統";
+      refreshHomeCards();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startExam(examKey) {
+      activeExamKey = examKey;
+      const exam = getCurrentExam();
+      loadStateForExam(examKey);
+
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("switchExamBtn").style.display = "inline-block";
+      document.getElementById("topbarTitle").textContent = exam.title;
+
+      // 重設題號卡篩選按鈕 UI
+      document.querySelectorAll(".sidebar-card .pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.filter === state.cardFilter);
+      });
+
+      if (state.submitted) {
+        renderResultView();
+      } else {
+        document.getElementById("resultView").style.display = "none";
+        document.getElementById("examView").style.display = "grid";
+        document.getElementById("topbarStats").style.display = "flex";
+        renderQuestion();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateCounters() {
+      const questions = getQuestions();
+      const total = questions.length;
+      let answeredCount = 0;
+      let flaggedCount = 0;
+
+      questions.forEach(q => {
+        if (state.answers[q.id] !== undefined) answeredCount++;
+        if (state.flagged[q.id]) flaggedCount++;
+      });
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statAnswered").textContent = answeredCount;
+      document.getElementById("statUnanswered").textContent = total - answeredCount;
+      document.getElementById("statFlagged").textContent = flaggedCount;
+    }
+
+    function renderQuestion() {
+      const questions = getQuestions();
+      const q = questions[state.currentIndex];
+      document.getElementById("qTitle").textContent = `第 ${state.currentIndex + 1} 題 / 共 ${questions.length} 題`;
+      document.getElementById("qText").textContent = q.question;
+
+      // 標記按鈕狀態
+      const isFlagged = !!state.flagged[q.id];
+      const flagBtn = document.getElementById("flagBtn");
+      const flagText = document.getElementById("flagText");
+      if (isFlagged) {
+        flagBtn.classList.add("flagged");
+        flagText.textContent = "已標記（點擊取消）";
+      } else {
+        flagBtn.classList.remove("flagged");
+        flagText.textContent = "標記此題（待檢查）";
+      }
+
+      // 渲染 1~4 選項
+      const optionsList = document.getElementById("optionsList");
+      optionsList.innerHTML = "";
+      q.options.forEach((optText, idx) => {
+        const optNum = idx + 1;
+        const isSelected = state.answers[q.id] === optNum;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-item" + (isSelected ? " selected" : "");
+        btn.onclick = () => selectOption(optNum);
+
+        btn.innerHTML = `
+          <span class="option-num">${optNum}</span>
+          <span class="option-label">${escapeHtml(optText)}</span>
+        `;
+        optionsList.appendChild(btn);
+      });
+
+      // 上一題 / 下一題按鈕狀態
+      document.getElementById("prevBtn").disabled = state.currentIndex === 0;
+      document.getElementById("nextBtn").disabled = state.currentIndex === questions.length - 1;
+
+      renderNumberGrid();
+      updateCounters();
+    }
+
+    function renderNumberGrid() {
+      const questions = getQuestions();
+      const grid = document.getElementById("numberGrid");
+      grid.innerHTML = "";
+
+      questions.forEach((q, idx) => {
+        const isAnswered = state.answers[q.id] !== undefined;
+        const isFlagged = !!state.flagged[q.id];
+        const isCurrent = idx === state.currentIndex;
+
+        let dim = false;
+        if (state.cardFilter === "unanswered" && isAnswered) dim = true;
+        if (state.cardFilter === "flagged" && !isFlagged) dim = true;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = [
+          "num-btn",
+          isAnswered ? "answered" : "",
+          isFlagged ? "flagged" : "",
+          isCurrent ? "current" : "",
+          dim ? "hidden-filter" : ""
+        ].filter(Boolean).join(" ");
+        btn.textContent = idx + 1;
+        btn.title = `第 ${idx + 1} 題${isAnswered ? "（已作答：" + state.answers[q.id] + "）" : "（未作答）"}${isFlagged ? " [已標記]" : ""}`;
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          saveState();
+          renderQuestion();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectOption(optNum) {
+      const q = getQuestions()[state.currentIndex];
+      state.answers[q.id] = optNum;
+      saveState();
+      renderQuestion();
+    }
+
+    function toggleFlag() {
+      const q = getQuestions()[state.currentIndex];
+      if (state.flagged[q.id]) {
+        delete state.flagged[q.id];
+      } else {
+        state.flagged[q.id] = true;
+      }
+      saveState();
+      renderQuestion();
+    }
+
+    function goPrev() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        renderQuestion();
+      }
+    }
+
+    function goNext() {
+      if (state.currentIndex < getQuestions().length - 1) {
+        state.currentIndex++;
+        saveState();
+        renderQuestion();
+      }
+    }
+
+    function setCardFilter(filter) {
+      state.cardFilter = filter;
+      document.querySelectorAll(".sidebar-card .pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.filter === filter);
+      });
+      renderNumberGrid();
+    }
+
+    function openSubmitModal() {
+      const questions = getQuestions();
+      const total = questions.length;
+      let unanswered = 0;
+      let flagged = 0;
+      questions.forEach(q => {
+        if (state.answers[q.id] === undefined) unanswered++;
+        if (state.flagged[q.id]) flagged++;
+      });
+
+      let msg = `測驗卷別：<strong>${getCurrentExam().title}</strong>（共 ${total} 題）。`;
+      if (unanswered > 0) {
+        msg += `<br><strong style="color:#b91c1c;">⚠️ 尚有 ${unanswered} 題未作答！</strong>`;
+      } else {
+        msg += `<br><strong style="color:#15803d;">✓ 所有題目皆已作答完成。</strong>`;
+      }
+      if (flagged > 0) {
+        msg += `<br>另有 <strong>${flagged}</strong> 題標記為「待檢查」。`;
+      }
+      msg += `<br><br>交卷後將立即計算分數並回傳作答狀況給老師。`;
+
+      document.getElementById("submitModalText").innerHTML = msg;
+      document.getElementById("submitModal").classList.add("open");
+    }
+
+    function closeSubmitModal() {
+      document.getElementById("submitModal").classList.remove("open");
+    }
+
+    function buildReportData() {
+      const exam = getCurrentExam();
+      const questions = exam.questions;
+      const total = questions.length;
+      let correctCount = 0;
+      const wrongItems = [];
+      const detailLines = [];
+
+      questions.forEach((q, idx) => {
+        const userAns = state.answers[q.id];
+        const isCorrect = userAns === q.answer;
+        const isFlagged = !!state.flagged[q.id];
+        if (isCorrect) correctCount++;
+
+        const userStr = userAns !== undefined ? `(${userAns}) ${q.options[userAns - 1]}` : "未作答";
+        const ansStr = `(${q.answer}) ${q.options[q.answer - 1]}`;
+        const flagTag = isFlagged ? " [曾標記不確定]" : "";
+
+        if (!isCorrect) {
+          wrongItems.push(
+            `第 ${idx + 1} 題${flagTag}：${q.question}\n   學生作答：${userStr}\n   正確答案：${ansStr}`
+          );
+        }
+
+        detailLines.push(
+          `第 ${String(idx + 1).padStart(2, "0")} 題 [${isCorrect ? "✓" : "✗"}] 學生選：${userAns ?? "未答"} ｜ 正解：${q.answer}${flagTag}`
+        );
+      });
+
+      const score = Math.round((correctCount / total) * 1000) / 10;
+      const timeStr = state.submittedAt || new Date().toLocaleString("zh-TW", { hour12: false });
+
+      const reportText = [
+        `【會計學 ${exam.title} 作答報告】`,
+        `交卷時間：${timeStr}`,
+        `測驗成績：${score} 分（答對 ${correctCount} / ${total} 題）`,
+        ``,
+        `========== 錯題明細（共 ${total - correctCount} 題）==========`,
+        wrongItems.length > 0 ? wrongItems.join("\n\n") : "全對！無錯題。",
+        ``,
+        `========== 全部題目作答總表 ==========`,
+        detailLines.join("\n")
+      ].join("\n");
+
+      return { exam, total, correctCount, score, timeStr, reportText };
+    }
+
+    async function confirmSubmit() {
+      closeSubmitModal();
+      state.submitted = true;
+      state.submittedAt = new Date().toLocaleString("zh-TW", { hour12: false });
+      saveState();
+
+      renderResultView();
+      await sendEmailReport();
+    }
+
+    function renderResultView() {
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("examView").style.display = "none";
+      document.getElementById("topbarStats").style.display = "none";
+      document.getElementById("resultView").style.display = "block";
+
+      const { exam, total, correctCount, score, timeStr, reportText } = buildReportData();
+
+      document.getElementById("resultBannerTitle").textContent = `${exam.title} — 測驗結果總覽`;
+      document.getElementById("scoreDisplay").textContent = `${score} 分`;
+      document.getElementById("correctCountDisplay").textContent = `答對 ${correctCount} / ${total} 題`;
+      document.getElementById("resultSummaryText").textContent =
+        `交卷時間：${timeStr} ｜ 答錯 ${total - correctCount} 題`;
+      document.getElementById("rtab-all").textContent = `全部題目 (${total})`;
+
+      // 設定 mailto 備用連結
+      const subject = encodeURIComponent(`會計學【${exam.shortTitle}】成績：${score}分（答對${correctCount}/${total}題）`);
+      const body = encodeURIComponent(reportText);
+      document.getElementById("mailtoFallbackBtn").href = `mailto:${TEACHER_EMAIL}?subject=${subject}&body=${body}`;
+
+      // 重設檢討分頁按鈕
+      document.querySelectorAll(".review-tabs .pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.rtab === state.reviewTab);
+      });
+
+      renderReviewList();
+    }
+
+    async function sendEmailReport() {
+      const card = document.getElementById("emailStatusCard");
+      const title = document.getElementById("emailStatusTitle");
+      const desc = document.getElementById("emailStatusDesc");
+      const { exam, total, correctCount, score, reportText } = buildReportData();
+
+      card.classList.remove("sent");
+
+      if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY.trim() === "") {
+        title.textContent = "📋 作答成績已結算完成！請點下方按鈕回傳給老師";
+        desc.innerHTML = `請點擊<strong>「開啟信箱寄送給老師」</strong>或<strong>「一鍵複製完整作答報告」</strong>直接貼給老師（<code>${TEACHER_EMAIL}</code>）。`;
+        return;
+      }
+
+      title.textContent = "正在將作答狀況自動寄送至老師信箱...";
+      desc.textContent = "";
+
+      try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY.trim(),
+            subject: `會計學【${exam.shortTitle}】成績：${score}分（答對${correctCount}/${total}題）`,
+            from_name: `會計學線上測驗系統（${exam.shortTitle}）`,
+            message: reportText
+          })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          card.classList.add("sent");
+          title.textContent = `✅ 【${exam.shortTitle}】作答狀況已自動寄送至老師信箱（${TEACHER_EMAIL}）！`;
+          desc.textContent = "老師已收到你的總分、錯題清單與逐題作答紀錄。你也可以在下方直接檢討錯題。";
+        } else {
+          throw new Error(result.message || "寄送失敗");
+        }
+      } catch (err) {
+        title.textContent = "⚠️ 自動寄信未成功，請改用下方按鈕手動回傳給老師";
+        desc.textContent = `請點擊「開啟信箱寄送給老師」或「一鍵複製完整作答報告」傳送至 ${TEACHER_EMAIL}。`;
+      }
+    }
+
+    function copyReportToClipboard() {
+      const { reportText } = buildReportData();
+      navigator.clipboard.writeText(reportText).then(() => {
+        alert("已複製完整作答報告！可直接貼到上課聊天室或 LINE 傳給老師。");
+      }).catch(() => {
+        prompt("請全選複製以下作答報告：", reportText);
+      });
+    }
+
+    function setReviewTab(tab) {
+      state.reviewTab = tab;
+      document.querySelectorAll(".review-tabs .pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.rtab === tab);
+      });
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const questions = getQuestions();
+      const container = document.getElementById("reviewContainer");
+      container.innerHTML = "";
+
+      questions.forEach((q, idx) => {
+        const userAns = state.answers[q.id];
+        const isCorrect = userAns === q.answer;
+        const isFlagged = !!state.flagged[q.id];
+
+        if (state.reviewTab === "wrong" && isCorrect) return;
+        if (state.reviewTab === "flagged" && !isFlagged) return;
+
+        const card = document.createElement("div");
+        card.className = `review-card ${isCorrect ? "correct" : "wrong"}`;
+
+        const optionsHtml = q.options.map((opt, i) => {
+          const num = i + 1;
+          let cls = "review-opt";
+          let tag = "";
+          if (num === q.answer) {
+            cls += " is-answer";
+            tag = " ✓ 正確答案";
+          } else if (num === userAns && !isCorrect) {
+            cls += " is-user-wrong";
+            tag = " ✗ 你的作答";
+          }
+          return `<div class="${cls}">(${num}) ${escapeHtml(opt)}<strong>${tag}</strong></div>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="review-meta">
+            <strong style="color:var(--navy);">第 ${idx + 1} 題</strong>
+            <span class="${isCorrect ? "badge-correct" : "badge-wrong"}">
+              ${isCorrect ? "答對" : (userAns === undefined ? "未作答" : "答錯")}
+            </span>
+            ${isFlagged ? '<span class="badge-flag">⚑ 曾標記待檢查</span>' : ""}
+          </div>
+          <div class="review-q">${escapeHtml(q.question)}</div>
+          <div>${optionsHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (container.innerHTML === "") {
+        container.innerHTML = `<div class="card" style="text-align:center; color:#6b7280;">此分類下沒有題目。</div>`;
+      }
+    }
+
+    function resetExam() {
+      const exam = getCurrentExam();
+      if (!confirm(`確定要清除「${exam.title}」的作答紀錄並重新開始嗎？`)) return;
+      localStorage.removeItem(exam.storageKey);
+      state = getDefaultState();
+      document.getElementById("resultView").style.display = "none";
+      document.getElementById("examView").style.display = "grid";
+      document.getElementById("topbarStats").style.display = "flex";
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 鍵盤快捷鍵支援
+    document.addEventListener("keydown", (e) => {
+      if (!activeExamKey || state.submitted) return;
+      if (document.getElementById("submitModal").classList.contains("open")) return;
+
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        selectOption(Number(e.key));
+      } else if (e.key === "ArrowLeft") {
+        goPrev();
+      } else if (e.key === "ArrowRight") {
+        goNext();
+      } else if (e.key.toLowerCase() === "m") {
+        toggleFlag();
+      }
+    });
+
+    // 初始化首頁
+    refreshHomeCards();
+  </script>
+</body>
+</html>
